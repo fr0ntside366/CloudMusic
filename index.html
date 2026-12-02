@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mijn OneDrive Speler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#15121f; --panel:#201b31; --line:#332c4b; --text:#f3ede4; --muted:#a39bb8;
+  --accent:#ff6b81; --accent-ink:#2a0a10;
+  --head:'Bricolage Grotesque',system-ui,sans-serif; --body:'DM Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.5}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.hidden{display:none!important}
+
+/* Login */
+#login{min-height:100%;display:grid;place-items:center;padding:24px}
+.login-card{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:40px 32px;text-align:center}
+.disc{width:120px;height:120px;border-radius:50%;margin:0 auto 28px;
+  background:radial-gradient(circle,var(--accent) 0 17%,#0e0b16 18% 20%,transparent 21%),
+  repeating-radial-gradient(circle,#0e0b16 0 3px,#1a1528 3px 6px);
+  box-shadow:0 10px 40px rgba(0,0,0,.5)}
+h1{font-family:var(--head);font-weight:800;font-size:2rem;letter-spacing:-.02em;line-height:1.1}
+.login-card p{color:var(--muted);margin:12px 0 28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--accent);color:var(--accent-ink);
+  font-weight:500;padding:14px 24px;border-radius:999px;width:100%}
+.btn:hover{filter:brightness(1.08)}
+.err{color:#ff9aa8;font-size:.9rem;margin-top:16px;min-height:1.2em}
+
+/* Speler */
+#app{min-height:100%;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--line)}
+header strong{font-family:var(--head);font-size:1.1rem}
+.who{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.9rem}
+.link{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+main{flex:1;display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:32px;padding:32px 24px;max-width:1100px;width:100%;margin:0 auto}
+@media(max-width:760px){main{grid-template-columns:1fr;gap:24px;padding:20px 16px}}
+
+.now{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px;align-self:start}
+.vinyl{width:min(260px,70%);aspect-ratio:1;margin:0 auto 24px;border-radius:50%;
+  background:radial-gradient(circle,var(--accent) 0 18%,#0e0b16 19% 21%,transparent 22%),
+  repeating-radial-gradient(circle,#0e0b16 0 3px,#1c1730 3px 6px);
+  box-shadow:0 14px 50px rgba(0,0,0,.55);animation:spin 6s linear infinite;animation-play-state:paused}
+.vinyl.on{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.vinyl{animation:none}}
+#title{font-family:var(--head);font-weight:700;font-size:1.4rem;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+#sub{color:var(--muted);text-align:center;font-size:.9rem;margin-top:4px}
+.bar{display:flex;align-items:center;gap:10px;margin:22px 0 8px;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:6px;border-radius:3px;background:var(--line);cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);border:0}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent);border:0}
+.ctrl{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:10px}
+.ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.ic:hover,.ic.act{color:var(--text)}
+.ic.act{color:var(--accent)}
+.play{width:64px;height:64px;background:var(--accent);color:var(--accent-ink)}
+.play:hover{color:var(--accent-ink);filter:brightness(1.08)}
+svg{width:22px;height:22px;fill:currentColor}
+.vol{display:flex;align-items:center;gap:10px;margin-top:18px;color:var(--muted)}
+.vol svg{width:18px;height:18px}
+
+.list-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:14px}
+h2{font-family:var(--head);font-size:1.3rem}
+.folder{display:flex;gap:8px}
+.folder input{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:8px 14px;font:inherit;width:180px}
+.folder button{border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+.folder button:hover{border-color:var(--accent)}
+ol{list-style:none;padding:0}
+li button{width:100%;display:flex;justify-content:space-between;gap:16px;text-align:left;padding:12px 14px;border-radius:12px}
+li button:hover{background:var(--panel)}
+li.cur button{background:var(--panel);color:var(--accent)}
+li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li span:last-child{color:var(--muted);font-size:.85rem;flex:none}
+.status{color:var(--muted);padding:16px 14px}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <div class="login-card">
+    <div class="disc" aria-hidden="true"></div>
+    <h1>Jouw muziek, rechtstreeks uit OneDrive</h1>
+    <p>Log in met je Microsoft account om je mp3's af te spelen.</p>
+    <button class="btn" id="loginBtn">Inloggen met Microsoft</button>
+    <div class="err" id="loginErr" role="alert"></div>
+  </div>
+</section>
+
+<div id="app" class="hidden">
+  <header>
+    <strong>OneDrive Speler</strong>
+    <div class="who"><span id="user"></span><button class="link" id="logoutBtn">Uitloggen</button></div>
+  </header>
+  <main>
+    <section class="now" aria-label="Nu aan het afspelen">
+      <div class="vinyl" id="vinyl" aria-hidden="true"></div>
+      <div id="title">Kies een nummer</div>
+      <div id="sub">&nbsp;</div>
+      <div class="bar">
+        <span id="cur">0:00</span>
+        <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Positie in nummer">
+        <span id="dur">0:00</span>
+      </div>
+      <div class="ctrl">
+        <button class="ic" id="shuf" aria-label="Willekeurig" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M17 3h4v4l-1.5-1.5-4.3 4.3-1.4-1.4 4.3-4.3L17 3zM3 7h4.6l9 10H21v2h-5.4l-9-10H3V7zm0 10h3l2.4-2.7 1.4 1.5L7.6 19H3v-2zM17 14l1.5-1.5L21 15v4h-4l1.500-1.500-4.300-4.300 1.400-1.400L17 14z"/></svg></button>
+        <button class="ic" id="prev" aria-label="Vorige"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.500 6L18 18V6z"/></svg></button>
+        <button class="ic play" id="play" aria-label="Afspelen"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+        <button class="ic" id="next" aria-label="Volgende"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.500-6L6 6z"/></svg></button>
+        <button class="ic" id="rep" aria-label="Herhalen" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg></button>
+      </div>
+      <div class="vol">
+        <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.500 3A4.500 4.500 0 0 0 14 8v8a4.500 4.500 0 0 0 2.500-4z"/></svg>
+        <input type="range" id="vol" min="0" max="100" value="80" aria-label="Volume">
+      </div>
+    </section>
+
+    <section aria-label="Afspeellijst">
+      <div class="list-head">
+        <h2>Afspeellijst</h2>
+        <div class="folder">
+          <input id="folder" aria-label="Mapnaam in OneDrive" placeholder="Mapnaam">
+          <button id="load">Laden</button>
+        </div>
+      </div>
+      <div class="status" id="status">Bezig met laden...</div>
+      <ol id="list"></ol>
+    </section>
+  </main>
+  <audio id="audio" preload="metadata"></audio>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.28.1/lib/msal-browser.min.js"></script>
+<script>
+/* ====== INSTELLINGEN ======
+   1. Registreer een app op https://entra.microsoft.com (App registrations)
+   2. Account type: "Personal Microsoft accounts only" (of "any ... and personal")
+   3. Platform: Single-page application, redirect URI = het adres van deze pagina
+   4. API permissions: Microsoft Graph, Delegated: Files.Read en User.Read
+   5. Plak de Application (client) ID hieronder */
+const CLIENT_ID = "PLAK_HIER_JE_CLIENT_ID";
+const DEFAULT_FOLDER = "Muziek"; // map in de root van je OneDrive
+/* ========================== */
+
+const SCOPES = ["User.Read", "Files.Read"];
+const $ = id => document.getElementById(id);
+const pca = new msal.PublicClientApplication({
+  auth: {
+    clientId: CLIENT_ID,
+    authority: "https://login.microsoftonline.com/consumers",
+    redirectUri: location.origin + location.pathname
+  },
+  cache: { cacheLocation: "sessionStorage" }
+});
+
+let account = null, tracks = [], idx = -1, shuffle = false, repeat = false;
+const audio = $("audio");
+
+async function token() {
+  try {
+    return (await pca.acquireTokenSilent({ scopes: SCOPES, account })).accessToken;
+  } catch (e) {
+    await pca.acquireTokenRedirect({ scopes: SCOPES, account });
+  }
+}
+async function graph(url) {
+  const r = await fetch(url.startsWith("http") ? url : "https://graph.microsoft.com/v1.0" + url,
+    { headers: { Authorization: "Bearer " + await token() } });
+  if (!r.ok) throw new Error(r.status === 404 ? "Map niet gevonden in je OneDrive." : "Fout van Microsoft (" + r.status + ").");
+  return r.json();
+}
+
+/* ---- Start ---- */
+(async () => {
+  try {
+    await pca.initialize();
+    const res = await pca.handleRedirectPromise();
+    account = res?.account || pca.getAllAccounts()[0] || null;
+  } catch (e) { $("loginErr").textContent = "Inloggen mislukt: " + e.message; }
+  if (account) startApp(); 
+})();
+
+$("loginBtn").onclick = () => {
+  if (CLIENT_ID.startsWith("PLAK")) { $("loginErr").textContent = "Vul eerst je CLIENT_ID in het bestand in."; return; }
+  pca.loginRedirect({ scopes: SCOPES });
+};
+$("logoutBtn").onclick = () => pca.logoutRedirect({ account, postLogoutRedirectUri: location.origin + location.pathname });
+
+function startApp() {
+  $("login").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("user").textContent = account.name || account.username;
+  $("folder").value = localStorage.getItem("folder") || DEFAULT_FOLDER;
+  audio.volume = 0.8;
+  loadFolder();
+}
+
+/* ---- Map laden ---- */
+async function loadFolder() {
+  const name = $("folder").value.trim().replace(/^\/+|\/+$/g, "");
+  try { localStorage.setItem("folder", name); } catch (e) {}
+  $("status").textContent = "Bezig met laden...";
+  $("status").classList.remove("hidden");
+  $("list").innerHTML = "";
+  try {
+    const path = name ? "/me/drive/root:/" + name.split("/").map(encodeURIComponent).join("/") + ":/children" : "/me/drive/root/children";
+    let data = await graph(path + "?$select=id,name,size,file&$top=200"), items = data.value;
+    while (data["@odata.nextLink"]) { data = await graph(data["@odata.nextLink"]); items = items.concat(data.value); }
+    tracks = items.filter(i => i.file && /\.mp3$/i.test(i.name))
+      .sort((a, b) => a.name.localeCompare(b.name, "nl", { numeric: true }));
+    if (!tracks.length) { $("status").textContent = "Geen mp3 bestanden gevonden in deze map."; return; }
+    $("status").classList.add("hidden");
+    render();
+  } catch (e) { $("status").textContent = e.message; }
+}
+$("load").onclick = loadFolder;
+$("folder").onkeydown = e => { if (e.key === "Enter") loadFolder(); };
+
+function clean(n) { return n.replace(/\.mp3$/i, ""); }
+function mb(b) { return (b / 1048576).toFixed(1) + " MB"; }
+function render() {
+  const ol = $("list"); ol.innerHTML = "";
+  tracks.forEach((t, i) => {
+    const li = document.createElement("li"), b = document.createElement("button");
+    const a = document.createElement("span"), c = document.createElement("span");
+    a.textContent = clean(t.name); c.textContent = mb(t.size);
+    b.append(a, c); b.onclick = () => play(i); li.append(b); ol.append(li);
+  });
+}
+
+/* ---- Afspelen ---- */
+async function play(i) {
+  if (i < 0 || i >= tracks.length) return;
+  idx = i;
+  const t = tracks[i];
+  $("title").textContent = clean(t.name);
+  $("sub").textContent = "Track " + (i + 1) + " van " + tracks.length;
+  [...$("list").children].forEach((li, k) => li.classList.toggle("cur", k === i));
+  try {
+    const d = await graph("/me/drive/items/" + t.id + "?select=id,@microsoft.graph.downloadUrl");
+    audio.src = d["@microsoft.graph.downloadUrl"];
+    await audio.play();
+  } catch (e) { $("sub").textContent = "Kon dit nummer niet afspelen."; }
+  if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: clean(t.name), artist: "OneDrive" });
+}
+function nextIdx() {
+  if (shuffle && tracks.length > 1) { let n; do { n = Math.floor(Math.random() * tracks.length); } while (n === idx); return n; }
+  return idx + 1 < tracks.length ? idx + 1 : (repeat ? 0 : -1);
+}
+$("next").onclick = () => { const n = nextIdx(); if (n >= 0) play(n); else if (tracks.length) play(0); };
+$("prev").onclick = () => { if (audio.currentTime > 3) audio.currentTime = 0; else play(idx > 0 ? idx - 1 : tracks.length - 1); };
+$("play").onclick = () => { if (idx < 0) { if (tracks.length) play(0); } else audio.paused ? audio.play() : audio.pause(); };
+$("shuf").onclick = e => { shuffle = !shuffle; e.currentTarget.classList.toggle("act", shuffle); e.currentTarget.setAttribute("aria-pressed", shuffle); };
+$("rep").onclick = e => { repeat = !repeat; e.currentTarget.classList.toggle("act", repeat); e.currentTarget.setAttribute("aria-pressed", repeat); };
+$("vol").oninput = e => audio.volume = e.target.value / 100;
+
+const P = '<path d="M8 5v14l11-7z"/>', Z = '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
+audio.onplay = () => { $("vinyl").classList.add("on"); $("playIcon").innerHTML = Z; $("play").setAttribute("aria-label", "Pauzeren"); };
+audio.onpause = () => { $("vinyl").classList.remove("on"); $("playIcon").innerHTML = P; $("play").setAttribute("aria-label", "Afspelen"); };
+audio.onended = () => { const n = nextIdx(); if (n >= 0) play(n); };
+
+function fmt(s) { if (!isFinite(s)) return "0:00"; s = Math.floor(s); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+let dragging = false;
+audio.ontimeupdate = () => {
+  $("cur").textContent = fmt(audio.currentTime); $("dur").textContent = fmt(audio.duration);
+  if (!dragging && audio.duration) $("seek").value = (audio.currentTime / audio.duration) * 1000;
+};
+$("seek").oninput = () => { dragging = true; $("cur").textContent = fmt(($("seek").value / 1000) * audio.duration); };
+$("seek").onchange = () => { audio.currentTime = ($("seek").value / 1000) * audio.duration; dragging = false; };
+</script>
+</body>
+</html>
